@@ -321,6 +321,19 @@ def cmd_run() -> int:
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.set())
 
+    # Created before pairing so the page can say "No data yet" instead of an error.
+    try:
+        conn = connect_rw(db_path())
+    except sqlite3.Error as err:
+        print(f"Error: cannot open database {db_path()}: {err}", file=sys.stderr)
+        return 2
+    try:
+        return _run(conn, interval, stop)
+    finally:
+        conn.close()
+
+
+def _run(conn: sqlite3.Connection, interval: int, stop: threading.Event) -> int:
     demo = os.environ.get("DEMO") == "1"
     source: RoomSource
     if demo:
@@ -346,18 +359,11 @@ def cmd_run() -> int:
         source = RoomsReader(identity)
 
     try:
-        conn = connect_rw(db_path())
-    except sqlite3.Error as err:
-        print(f"Error: cannot open database {db_path()}: {err}", file=sys.stderr)
-        return 2
-
-    try:
         if demo:
             backfill_demo(conn, interval)
         run_loop(source, conn, interval, stop=stop)
     finally:
         source.close()
-        conn.close()
     return 0
 
 

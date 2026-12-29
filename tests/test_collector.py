@@ -142,11 +142,14 @@ def test_run_without_identity_waits(monkeypatch, tmp_path, caplog):
 
     monkeypatch.delenv("DEMO", raising=False)
     monkeypatch.setenv("IDENTITY_PATH", str(tmp_path / "none.json"))
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "board.sqlite3"))
     monkeypatch.setattr(collector.threading, "Event", StopOnWait)
     monkeypatch.setattr(collector.signal, "signal", lambda *_: None)
     with caplog.at_level(logging.WARNING):
         assert main(["run"]) == 0
     assert "pair" in caplog.text
+    # The web side can already open it and show "No data yet".
+    assert count(sqlite3.connect(tmp_path / "board.sqlite3")) == 0
 
 
 def test_pair(monkeypatch, tmp_path, identity, capsys, caplog):
