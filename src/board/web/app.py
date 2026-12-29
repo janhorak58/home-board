@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 from html import escape
 import mimetypes
+import re
 import sqlite3
 from typing import Annotated
 
@@ -36,12 +38,22 @@ LOGIN_POST_PATHS = {"/login", "/logout"}
 PUBLIC_STATIC = {"base.css"}
 
 
+def _page(name: str) -> str:
+    """HTML page whose static links carry a content hash, so no cache can pair it with old files."""
+
+    def versioned(m: re.Match[str]) -> str:
+        digest = hashlib.sha256((STATIC_DIR / m[1]).read_bytes()).hexdigest()[:12]
+        return f'"static/{m[1]}?v={digest}"'
+
+    return re.sub(r'"static/([^"?]+)"', versioned, (STATIC_DIR / name).read_text())
+
+
 def create_app(settings: Settings) -> FastAPI:
     settings.validate()
     sessions = Sessions(settings)
     limiter = LoginLimiter(settings.clock)
-    login_html = (STATIC_DIR / "login.html").read_text()
-    index_html = (STATIC_DIR / "index.html").read_text()
+    login_html = _page("login.html")
+    index_html = _page("index.html")
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -177,7 +189,10 @@ def create_app(settings: Settings) -> FastAPI:
         if name.startswith(".") or name.endswith(".html") or not path.is_file():
             return Response("Not Found", status_code=404)
         media = mimetypes.guess_type(name)[0] or "application/octet-stream"
-        return FileResponse(path, media_type=media)
+        # "private": a CDN in front would otherwise store these and serve them without a login.
+        return FileResponse(
+            path, media_type=media, headers={"Cache-Control": "private, no-cache"}
+        )
 
     return app
 

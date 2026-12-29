@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 import pytest
@@ -120,6 +122,13 @@ def test_login_flow(client):
     assert client.get("/static/app.js").status_code == 200
     assert "javascript" in client.get("/static/app.js").headers["content-type"]
     assert client.get("/static/index.html").status_code == 404
+    # A CDN must neither store the files nor pair a new page with an old script.
+    assert client.get("/static/app.js").headers["cache-control"] == "private, no-cache"
+    links = re.findall(r'"(static/[^"]+)"', client.get("/").text)
+    assert any(link.startswith("static/app.js?v=") for link in links)
+    for link in links:
+        assert re.search(r"\?v=[0-9a-f]{12}$", link)
+        assert client.get("/" + link).status_code == 200
 
     api = client.get("/api/rooms")
     assert api.status_code == 200
