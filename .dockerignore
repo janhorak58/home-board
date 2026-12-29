@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+identity.json
+*.pem
+data/
+*.sqlite3
+*.sqlite3-*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+graphify-out/

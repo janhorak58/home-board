@@ -1,0 +1,40 @@
+services:
+  # Public part: reads the database, never sees the panel key.
+  home-board:
+    build:
+      context: .
+    container_name: home-board
+    restart: unless-stopped
+    env_file: [{path: .env, required: false}]
+    entrypoint: ["python", "-m", "board.web"]
+    command: ["serve"]
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./data/db:/app/data/db"]
+    networks: [web]
+    mem_limit: 256m
+
+  # Holds the panel key. Only this container mounts data/secrets.
+  home-board-collector:
+    build:
+      context: .
+    container_name: home-board-collector
+    restart: unless-stopped
+    env_file: [{path: .env, required: false}]
+    entrypoint: ["python", "-m", "board.collector"]
+    command: ["run"]
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./data/db:/app/data/db", "./data/secrets:/app/data/secrets"]
+    networks: [web]
+    mem_limit: 128m
+
+networks:
+  web:
+    external: true

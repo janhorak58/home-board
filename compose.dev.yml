@@ -1,0 +1,10 @@
+# Local preview only, never used on the server:
+#   docker network create web 2>/dev/null; mkdir -p data/db data/secrets
+#   docker compose -f compose.yml -f compose.dev.yml up --build
+# Host port: DEV_PORT (default 8000).
+services:
+  home-board:
+    ports: ["127.0.0.1:${DEV_PORT:-8000}:8000"]
+  home-board-collector:
+    environment:
+      DEMO: "1"
