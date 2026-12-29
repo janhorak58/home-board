@@ -11,7 +11,7 @@ from board.web.auth import ConfigError, Settings
 PASSWORD = "correct horse battery"
 HASH = PasswordHasher().hash(PASSWORD)
 SECRET = "s" * 40
-NOW = 1_800_000_000  # multiple of 1800 -> aligned with every bucket size
+NOW = 1_800_000_000  # multiple of 7200 -> aligned with every bucket size
 
 
 class Clock:
@@ -26,7 +26,7 @@ def seed(path):
     conn = connect_rw(path)
     # room 1: every 60 s for the last 30 min, then a gap, then older rows
     for i in range(30):
-        ts = NOW - 1800 + 60 * i  # bucket [NOW-1800, NOW) at 60s: each own bucket
+        ts = NOW - 1800 + 60 * i  # five rows per 300 s bucket
         insert_readings(conn, ts, [Reading(1, "Living", 20.0 + i / 10, 21.0, i % 2 == 0)])
     insert_readings(conn, NOW + 30, [Reading(1, "Living room", 22.0, 23.0, True)])
     insert_readings(conn, NOW + 50, [Reading(1, "Living room", 23.0, 24.0, False)])
@@ -223,14 +223,15 @@ def test_history(client):
     assert r.status_code == 200
     h = r.json()
     assert h["room"] == 1 and h["name"] == "Living room" and h["range"] == "24h"
-    assert h["bucket"] == 60
-    end = (NOW + 100) // 60 * 60
-    assert len(h["t"]) == 1440
-    assert h["t"][-1] == end and h["t"][0] == end - 86400 + 60
-    assert all(b - a == 60 for a, b in zip(h["t"], h["t"][1:]))
+    assert h["bucket"] == 300
+    end = (NOW + 100) // 300 * 300
+    assert len(h["t"]) == 288
+    assert h["t"][-1] == end and h["t"][0] == end - 86400 + 300
+    assert all(b - a == 300 for a, b in zip(h["t"], h["t"][1:]))
+    # rows 0-4 and 5-9 average into two buckets, heating is the share of "on" polls
     i = h["t"].index(NOW - 1800)
-    assert h["temperature"][i] == 20.0 and h["heating"][i] == 1.0
-    assert h["temperature"][i + 1] == 20.1 and h["heating"][i + 1] == 0.0
+    assert h["temperature"][i] == 20.2 and h["heating"][i] == 0.6
+    assert h["temperature"][i + 1] == 20.7 and h["heating"][i + 1] == 0.4
     assert h["target"][i] == 21.0
     # NOW+30 and NOW+50 share bucket NOW: average temp, latest target, heating share
     j = h["t"].index(NOW)
@@ -241,11 +242,11 @@ def test_history(client):
     k = h["t"].index(NOW - 1800 - 600)
     assert h["temperature"][k] is None and h["target"][k] is None and h["heating"][k] is None
 
-    assert len(client.get("/api/history?room=1&range=30d").json()["t"]) == 1440
-    assert len(client.get("/api/history?room=1&range=7d").json()["t"]) == 1008
-    # 30d: bucket 1800 aggregates the 30 rows of the half hour before NOW
+    assert len(client.get("/api/history?room=1&range=7d").json()["t"]) == 336
+    # 30d: bucket 7200 aggregates the 30 rows of the half hour before NOW
     h30 = client.get("/api/history?room=1&range=30d").json()
-    m = h30["t"].index(NOW - 1800)
+    assert len(h30["t"]) == 360
+    m = h30["t"].index(NOW - 7200)
     assert h30["temperature"][m] == round(sum(20.0 + i / 10 for i in range(30)) / 30, 2)
     assert h30["heating"][m] == 0.5
     # room with null readings gives all-null series

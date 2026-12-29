@@ -88,8 +88,30 @@ body { padding: 0 12px 24px; max-width: 960px; margin: 0 auto; }
 }
 .chart-box { margin-top: 18px; }
 .ranges { display: flex; gap: 8px; }
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+}
+.chart-head .btn[hidden] { display: none; }
 .chart-title { font-size: 1.1rem; margin: 12px 0 4px; }
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  min-height: 1.6em;
+  font-variant-numeric: tabular-nums;
+}
+.readout .r-time { font-weight: 600; }
+.readout .r-temp { color: var(--line-temp); font-weight: 700; font-size: 1.15rem; }
+.readout .r-target { color: var(--line-target); }
+.readout .r-heat { color: var(--muted); }
 .chart { width: 100%; min-height: 320px; }
+/* Vertical swipes scroll the page, horizontal ones and pinches go to the chart. */
+.chart .u-over { touch-action: pan-y; }
 .note { color: var(--muted); font-size: 0.85rem; }
 .u-legend { font-size: 0.85rem; text-align: left; }
 .u-legend .u-series { padding: 4px 8px; }

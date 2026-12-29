@@ -8,8 +8,9 @@ import sqlite3
 from board.db import connect_ro
 
 FRESH_WINDOW = 3600
-# range -> (window seconds, bucket seconds)
-RANGES = {"24h": (86400, 60), "7d": (604800, 600), "30d": (2592000, 1800)}
+# range -> (window seconds, bucket seconds). Averaging several polls per point hides the
+# panel's 0.1 degree rounding steps and poll jitter, and keeps every range near 300 points.
+RANGES = {"24h": (86400, 300), "7d": (604800, 1800), "30d": (2592000, 7200)}
 
 
 def healthy(path: Path) -> bool:
