@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Home Board</string>
+
+    <string name="setup_title">Connect to your home</string>
+    <string name="setup_intro">Enter the address of your Home Board server.</string>
+    <string name="setup_field_label">Server address</string>
+    <string name="setup_field_hint">home.example.com</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_checking">Checking the server</string>
+    <string name="setup_https_note">Only secure https addresses are allowed.</string>
+    <string name="setup_version">Home Board %1$s</string>
+    <string name="err_empty">Enter the server address.</string>
+    <string name="err_invalid">That does not look like a web address.</string>
+    <string name="err_not_https">Use a secure https address.</string>
+    <string name="err_userinfo">Remove the user name and password from the address.</string>
+    <string name="err_unknown_host">Cannot find that server. Check the address and your internet.</string>
+    <string name="err_ssl">The secure connection failed. The certificate is not valid for that address.</string>
+    <string name="err_timeout">The server did not answer in time.</string>
+    <string name="err_connect">Cannot connect to that server.</string>
+    <string name="err_not_board">That server did not answer like Home Board. Check the address.</string>
+    <string name="err_redirect">The server sent you to another address. Enter the final address.</string>
+
+    <string name="offline_title">Can\'t reach your home server</string>
+    <string name="offline_hint">Check your internet connection and the server address.</string>
+    <string name="offline_hint_ssl">The secure connection failed. Check the server address and its certificate.</string>
+    <string name="offline_retry">Try again</string>
+    <string name="offline_change">Change server</string>
+    <string name="server_label">Server: %1$s</string>
+
+    <string name="shortcut_settings_short">Server settings</string>
+    <string name="shortcut_settings_long">Home Board server settings</string>
+
+    <string name="widget_all_label">All rooms</string>
+    <string name="widget_all_description">Temperatures of all rooms at a glance.</string>
+    <string name="widget_room_label">Room</string>
+    <string name="widget_room_description">One room with its temperature and the last 24 hours.</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_heating_count">%1$d of %2$d heating</string>
+    <string name="widget_more">+%1$d more</string>
+    <string name="widget_updating">Updating…</string>
+    <string name="widget_offline_suffix">%1$s · offline</string>
+    <string name="widget_setup_title">Tap to set up</string>
+    <string name="widget_setup_sub">Open Home Board and enter your server.</string>
+    <string name="widget_signin_title">Tap to sign in</string>
+    <string name="widget_signin_sub">Open Home Board to sign in.</string>
+    <string name="widget_loading_title">Loading…</string>
+    <string name="widget_loading_sub">Getting the temperatures.</string>
+    <string name="widget_error_title">Can\'t reach the server</string>
+    <string name="widget_error_sub">Tap to open Home Board.</string>
+    <string name="widget_room_pick_title">Choose a room</string>
+    <string name="widget_room_pick_sub">Tap to pick the room for this widget.</string>
+    <string name="widget_room_gone_title">Room not found</string>
+    <string name="widget_room_gone_sub">Tap to pick another room.</string>
+    <string name="widget_heating">Heating</string>
+
+    <string name="config_title">Choose a room</string>
+    <string name="config_setup">Set up Home Board first. Then come back and add this widget again.</string>
+    <string name="config_signin">Sign in to Home Board first. Then pick a room.</string>
+    <string name="config_error">Cannot load the rooms. Check your internet and try again.</string>
+    <string name="config_open_app">Open Home Board</string>
+    <string name="config_retry">Try again</string>
+    <string name="config_empty">The server has no rooms yet.</string>
+    <string name="config_cancel">Cancel</string>
+    <string name="widget_empty_title">No rooms yet</string>
+    <string name="widget_empty_sub">The server has no rooms to show.</string>
+</resources>

@@ -1,0 +1,14 @@
+# Build outputs and local machine files
+.gradle/
+build/
+local.properties
+.kotlin/
+.idea/
+*.iml
+captures/
+.cxx/
+
+# Signing material never goes in the repo
+*.jks
+*.keystore
+signing.properties
