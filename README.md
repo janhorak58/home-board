@@ -12,6 +12,26 @@ The Danfoss client in `src/board/_vendor/danfoss_api/` is copied unchanged from
 (commit `08509550c3d442d14934253166a1d6208d2da166`, MIT, see `LICENSE` and `NOTICE.md` there).
 To update it, copy `custom_components/danfoss_link/api/*.py` from a newer tag and run the tests.
 
+## Android app
+
+Download: <https://janhorak58.github.io/home-board/> (page source in `docs/`, the APK is a GitHub Release asset).
+
+`android/` is a small app that shows the pages of your server and adds two home screen widgets, **All rooms** and
+**Room**. The server address is typed in on first start. The widgets reuse the sign-in of the app.
+
+```sh
+cd android
+export ANDROID_HOME=~/Android/Sdk
+./gradlew testReleaseUnitTest lintRelease assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+New version: raise `versionCode` and `versionName` in `android/app/build.gradle.kts`, build, then
+`cp app/build/outputs/apk/release/app-release.apk home-board.apk && gh release create v<version> home-board.apk`.
+
+Releases are signed with `~/.config/home-board/release.jks` (passwords in `signing.properties` next to it, path can be
+changed with `HOMEBOARD_SIGNING`). **Back up that folder.** Without it, phones refuse updates and the app must be
+uninstalled first.
+
 ## Settings
 
 All settings are environment variables, listed with comments in `.env.example`.
